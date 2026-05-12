@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marketplace — AgroSphere Global</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles/main.css" />
+  <style>
+    body { background: var(--bg-base); }
+    .hero-store {
+      padding: 120px 48px 60px;
+      background: radial-gradient(circle at top right, rgba(0,212,170,0.1), transparent);
+      text-align: center;
+    }
+    .store-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 30px; padding: 48px; max-width: 1400px; margin: 0 auto;
+    }
+    .product-card {
+      background: var(--bg-card); border: 1px solid var(--border-card);
+      border-radius: var(--radius-lg); overflow: hidden;
+      transition: all 0.3s var(--ease); position: relative;
+    }
+    .product-card:hover { transform: translateY(-10px); border-color: var(--clr-primary); box-shadow: var(--shadow-glow); }
+    
+    .product-img {
+      height: 200px; background: rgba(255,255,255,0.03);
+      display: flex; align-items: center; justify-content: center; font-size: 64px;
+    }
+    .product-info { padding: 20px; }
+    .product-category { font-size: 10px; color: var(--clr-primary); text-transform: uppercase; font-weight: 800; letter-spacing: 1px; margin-bottom: 8px; }
+    .product-name { font-size: 18px; font-weight: 700; color: var(--text-bright); margin-bottom: 8px; }
+    .product-price { font-family: var(--font-heading); font-size: 20px; color: var(--clr-primary); font-weight: 900; }
+    
+    .filter-bar {
+      display: flex; justify-content: center; gap: 15px; margin-top: 30px; flex-wrap: wrap;
+    }
+    .filter-chip {
+      padding: 8px 20px; border-radius: 20px; background: var(--bg-glass-light);
+      border: 1px solid var(--border-card); color: var(--text-secondary);
+      cursor: pointer; transition: all 0.2s; font-size: 13px; font-weight: 600;
+    }
+    .filter-chip.active { background: var(--clr-primary); color: white; border-color: var(--clr-primary); }
+
+    .nav-store {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      display: flex; align-items: center; padding: 16px 48px;
+      background: rgba(4, 13, 20, 0.8); backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav-store">
+    <a href="index.html" style="display:flex;align-items:center;gap:10px;text-decoration:none">
+      <span style="font-size:24px">🛰️</span>
+      <span style="font-family:var(--font-heading);color:white;font-weight:900;letter-spacing:2px">AGROSPHERE STORE</span>
+    </a>
+    <div style="flex:1"></div>
+    <div style="display:flex;gap:30px;align-items:center">
+      <a href="index.html" style="color:var(--text-secondary);text-decoration:none;font-size:14px">Home</a>
+      <a href="orders.html" style="color:var(--text-secondary);text-decoration:none;font-size:14px">📦 My Orders</a>
+      <a href="login.html" style="color:var(--text-secondary);text-decoration:none;font-size:14px">Login</a>
+      <a href="orders.html" style="background:var(--clr-primary);color:white;text-decoration:none;font-size:13px;font-weight:700;padding:8px 16px;border-radius:var(--radius-md);box-shadow:0 0 10px var(--clr-primary-glow)">🛒 Checkout</a>
+    </div>
+  </nav>
+
+  <header class="hero-store">
+    <div class="section-badge">175B Entities Supply Chain</div>
+    <h1 class="hero-title" style="font-size:48px">Premium Agri Marketplace</h1>
+    <p class="hero-subtitle">Direct from manufacturers. Verified by AI. Shipped via Global Mesh.</p>
+    
+    <div class="filter-bar">
+      <div class="filter-chip active">All Products</div>
+      <div class="filter-chip">High-Yield Seeds</div>
+      <div class="filter-chip">Smart Fertilizers</div>
+      <div class="filter-chip">IoT Sensors</div>
+      <div class="filter-chip">Drone Spares</div>
+    </div>
+  </header>
+
+  <div class="store-grid" id="product-grid">
+    <!-- Products will be injected here -->
+  </div>
+
+  <footer class="landing-footer">
+    <div style="text-align:center;color:var(--text-muted);font-size:12px">
+      © 2026 AgroSphere Global Marketplace. Powered by 175B Scalable Infrastructure.
+    </div>
+  </footer>
+
+  <script src="scripts/api.js"></script>
+  <script src="scripts/app.js"></script>
+  <script>
+    async function loadStore() {
+      const products = await AgroAPI.fetchProducts();
+      const grid = document.getElementById('product-grid');
+      
+      const allItems = [
+        ...products.seeds,
+        ...products.fertilizers,
+        ...products.equipment
+      ];
+
+      grid.innerHTML = allItems.map(p => {
+        const platform = Math.random() > 0.5 ? 'Amazon' : 'Flipkart';
+        const platformColor = platform === 'Amazon' ? '#ff9900' : '#2874f0';
+        return `
+          <div class="product-card">
+            <div class="product-img">${p.emoji}</div>
+            <div style="position:absolute;top:10px;right:10px;font-size:10px;background:rgba(0,0,0,0.6);padding:4px 8px;border-radius:10px;color:white;display:flex;align-items:center;gap:4px">
+              <span style="color:${platformColor}">●</span> ${platform} Prime
+            </div>
+            <div class="product-info">
+              <div class="product-category">${p.seller}</div>
+              <div class="product-name">${p.name}</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:15px">
+                <div class="product-price">${p.price}</div>
+                <button class="btn-primary" style="padding:8px 16px;font-size:11px;background:${platformColor}" onclick="AgroApp.showToast('Redirecting to ${platform}...','info')">Buy on ${platform}</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    
+    loadStore();
+  </script>
+</body>
+</html>

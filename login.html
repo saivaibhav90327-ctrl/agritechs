@@ -1,0 +1,273 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — AgroSphere</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles/main.css" />
+  <style>
+    body {
+      background: radial-gradient(circle at top right, #0a1f30, #040d14);
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      overflow-x: hidden; overflow-y: auto; padding: 24px 12px;
+    }
+    .login-container {
+      width: 420px; max-width: 90vw; padding: 40px;
+      background: rgba(10, 31, 48, 0.7); backdrop-filter: blur(20px);
+      border: 1px solid var(--border-bright); border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-deep), var(--shadow-glow);
+      animation: fadeInUp 0.8s var(--ease) both;
+    }
+    .login-brand { text-align: center; margin-bottom: 32px; }
+    .login-brand .brand-icon { font-size: 48px; margin-bottom: 12px; }
+    .login-brand .brand-name { font-family: var(--font-heading); font-size: 20px; font-weight: 900; letter-spacing: 2px; color: var(--text-bright); }
+    
+    .login-tabs { display: flex; gap: 10px; margin-bottom: 24px; background: rgba(255,255,255,0.03); padding: 5px; border-radius: var(--radius-md); }
+    .login-tab { flex: 1; padding: 10px; border: none; background: none; color: var(--text-muted); font-size: 13px; font-weight: 700; cursor: pointer; border-radius: var(--radius-sm); transition: all 0.3s; }
+    .login-tab.active { background: var(--clr-primary); color: white; box-shadow: 0 0 15px var(--clr-primary-glow); }
+
+    .form-group { margin-bottom: 20px; }
+    .form-label { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; font-weight: 600; }
+    .form-input {
+      width: 100%; padding: 14px 16px; background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border-card); border-radius: var(--radius-md);
+      color: white; font-family: var(--font-body); font-size: 14px; outline: none; transition: border-color 0.3s;
+    }
+    .form-input:focus { border-color: var(--clr-primary); }
+    
+    .social-login { display: flex; gap: 12px; margin-top: 24px; }
+    .social-btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 12px; background: var(--bg-glass-light); border: 1px solid var(--border-card); border-radius: var(--radius-md); color: var(--text-primary); cursor: pointer; transition: all 0.2s; font-size: 13px; font-weight: 600; }
+    .social-btn:hover { background: var(--bg-card); border-color: var(--border-bright); }
+
+    #particle-canvas { position: fixed; inset: 0; z-index: -1; }
+
+    .scanning-line {
+      position: absolute; top: 0; left: 0; width: 100%; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--clr-primary), transparent);
+      opacity: 0.3; pointer-events: none;
+      animation: scan-vertical 4s linear infinite;
+    }
+    @keyframes scan-vertical { 0% { top: 0% } 100% { top: 100% } }
+    
+    #entity-count {
+      transition: all 0.3s;
+      animation: glow-pulse 2s infinite ease-in-out;
+    }
+    @keyframes glow-pulse { 0%, 100% { opacity: 1; filter: brightness(1); } 50% { opacity: 0.7; filter: brightness(1.5); } }
+  </style>
+</head>
+<body>
+  <canvas id="particle-canvas"></canvas>
+  
+  <div class="login-container">
+    <div class="scanning-line"></div>
+    <div class="login-brand">
+      <div class="brand-icon">🛰️</div>
+      <div class="brand-name">AGROSPHERE</div>
+      <div style="font-size:10px;color:var(--clr-primary);letter-spacing:1px;margin-top:4px">GENIUS FARMING AI</div>
+    </div>
+
+    <div id="active-session-banner" style="display:none;margin-bottom:20px;padding:14px;background:rgba(0,212,170,0.1);border:1px solid rgba(0,212,170,0.35);border-radius:12px;font-size:12px">
+      <div style="color:var(--text-secondary);margin-bottom:10px;line-height:1.5">This device has an active session: <strong id="active-session-name" style="color:var(--text-bright)">—</strong></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <a href="dashboard.html" class="btn-primary" style="padding:8px 16px;font-size:12px;text-decoration:none;display:inline-flex;justify-content:center;border-radius:var(--radius-md)">Continue to dashboard</a>
+        <button type="button" class="btn-secondary" style="padding:8px 16px;font-size:12px;border-radius:var(--radius-md);cursor:pointer" onclick="AgroApp.clearAgroSession(); location.reload();">Sign in as another farmer</button>
+      </div>
+      <div style="margin-top:10px;font-size:11px;color:var(--text-muted)">Each phone or computer keeps its own signed-in farmer. Use “another farmer” on shared devices.</div>
+    </div>
+
+    <div class="login-tabs">
+      <button class="login-tab active" style="flex:none; width:100%">Farmer Login</button>
+    </div>
+
+    <form id="login-form" onsubmit="handleSendOTP(event)">
+      <div class="form-group">
+        <label class="form-label">Farmer name</label>
+        <input type="text" id="farmer-name-input" class="form-input" placeholder="Your full name" required autocomplete="name">
+      </div>
+      <div id="phone-group" class="form-group">
+        <label class="form-label">Farmer Mobile Number</label>
+        <div style="display:flex;gap:10px">
+          <span style="padding:14px;background:rgba(255,255,255,0.03);border:1px solid var(--border-card);border-radius:var(--radius-md);color:var(--text-muted)">+91</span>
+          <input type="text" id="phone-input" class="form-input" placeholder="9876543210" required>
+        </div>
+      </div>
+      
+      <div id="otp-group" class="form-group" style="display:none">
+        <label class="form-label">Verification OTP (sent to mobile)</label>
+        <input type="text" id="otp-input" class="form-input" placeholder="X X X X X X" maxlength="6">
+      </div>
+
+      <button type="submit" id="submit-btn" class="btn-primary" style="width:100%;justify-content:center;padding:16px">
+        🚀 Send Verification Code
+      </button>
+    </form>
+
+    <div style="display:flex;align-items:center;gap:15px;margin:24px 0">
+      <div style="flex:1;height:1px;background:var(--border-subtle)"></div>
+      <span style="font-size:11px;color:var(--text-muted);font-weight:700">OR CONTINUE WITH</span>
+      <div style="flex:1;height:1px;background:var(--border-subtle)"></div>
+    </div>
+
+    <div class="social-login">
+      <button class="social-btn"><span>🇬</span> Google</button>
+      <button class="social-btn" style="color:#6001d2"><span>🇾</span> Yahoo</button>
+    </div>
+
+    <div style="text-align:center;margin-top:32px;font-size:12px;color:var(--text-muted)">
+      New to AgroSphere? <a href="#" style="color:var(--clr-primary);text-decoration:none;font-weight:700">Join <span id="entity-count">0</span>+ Entities →</a>
+    </div>
+  </div>
+
+  <script src="scripts/particles.js"></script>
+  <script src="scripts/app.js"></script>
+  <script>
+    let isOtpSent = false;
+
+    function normalizePhone(raw) {
+      const d = (raw || '').replace(/\D/g, '');
+      return d.length >= 10 ? d.slice(-10) : d;
+    }
+
+    function generateOtp() {
+      return String(Math.floor(100000 + Math.random() * 900000));
+    }
+
+    function resetOtpFlow() {
+      isOtpSent = false;
+      document.getElementById('otp-group').style.display = 'none';
+      document.getElementById('submit-btn').textContent = '🚀 Send Verification Code';
+      document.getElementById('otp-input').value = '';
+      sessionStorage.removeItem('agro_pending_phone');
+      sessionStorage.removeItem('agro_pending_otp');
+    }
+
+    document.getElementById('phone-input').addEventListener('input', () => {
+      if (isOtpSent) resetOtpFlow();
+    });
+
+    function apiOrigin() {
+      if (window.location.protocol === 'file:') return 'http://localhost:3000';
+      return `${window.location.protocol}//${window.location.host}`;
+    }
+
+    async function deliverOtpToPhone(phone, otp) {
+      try {
+        const res = await fetch(`${apiOrigin()}/api/otp/send`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone, otp }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) return { demo: true, offline: false, message: data.message || 'Send failed', data };
+        return data;
+      } catch (err) {
+        return { demo: true, offline: true, message: err.message || 'Network error' };
+      }
+    }
+
+    function handleSendOTP(e) {
+      e.preventDefault();
+      if (!isOtpSent) {
+        const phone = normalizePhone(document.getElementById('phone-input').value);
+        if (phone.length !== 10) {
+          AgroApp.showToast('Enter a valid 10-digit mobile number', 'warning');
+          return;
+        }
+        const otp = generateOtp();
+        sessionStorage.setItem('agro_pending_phone', phone);
+        sessionStorage.setItem('agro_pending_otp', otp);
+        AgroApp.showToast('Sending OTP to +91 ' + phone + ' (SMS / WhatsApp)…', 'info');
+        setTimeout(async () => {
+          const data = await deliverOtpToPhone(phone, otp);
+          document.getElementById('otp-group').style.display = 'block';
+          document.getElementById('submit-btn').textContent = '🛰️ Verify & Login';
+          isOtpSent = true;
+          const sentOk = data.success && !data.demo;
+          if (sentOk) {
+            AgroApp.showToast(data.message || 'Check your phone for the OTP', 'success');
+          } else {
+            const hint =
+              data.offline
+                ? 'Cannot reach AgroSphere server. Open the site via http://localhost:3000 or start the server. Demo OTP: '
+                : (data.message ? data.message + ' — Demo OTP: ' : 'Demo OTP: ');
+            AgroApp.showToast(hint + otp, 'warning');
+          }
+        }, 900);
+      } else {
+        handleFinalLogin();
+      }
+    }
+
+    function handleFinalLogin() {
+      const phone = normalizePhone(document.getElementById('phone-input').value);
+      const entered = (document.getElementById('otp-input').value || '').replace(/\s/g, '');
+      const pendingPhone = sessionStorage.getItem('agro_pending_phone');
+      const pendingOtp = sessionStorage.getItem('agro_pending_otp');
+      if (phone.length !== 10) {
+        AgroApp.showToast('Enter a valid 10-digit mobile number', 'warning');
+        return;
+      }
+      if (!pendingPhone || !pendingOtp || phone !== pendingPhone) {
+        AgroApp.showToast('Send OTP again for this mobile number.', 'warning');
+        return;
+      }
+      if (entered.length !== 6) {
+        AgroApp.showToast('Enter the 6-digit OTP', 'warning');
+        return;
+      }
+      if (entered !== pendingOtp) {
+        AgroApp.showToast('Wrong OTP. Try again.', 'error');
+        return;
+      }
+      sessionStorage.removeItem('agro_pending_phone');
+      sessionStorage.removeItem('agro_pending_otp');
+      AgroApp.showToast('Authenticating with Global Mesh...', 'info');
+      setTimeout(() => {
+        AgroApp.showToast('Identity Verified. Syncing Farm Data...', 'success');
+        setTimeout(() => {
+          const name = (document.getElementById('farmer-name-input').value || '').trim();
+          localStorage.setItem('agro_logged_in', 'true');
+          if (name) localStorage.setItem('agro_user_name', name);
+          localStorage.setItem('agro_user_phone', phone);
+          location.href = 'dashboard.html';
+        }, 1500);
+      }, 1500);
+    }
+
+    // Dynamic Counter for 175B Entities
+    function animateCounter() {
+      const el = document.getElementById('entity-count');
+      const target = 175;
+      let current = 0;
+      const duration = 2000; // 2 seconds
+      const stepTime = Math.abs(Math.floor(duration / target));
+      
+      const timer = setInterval(() => {
+        current += 1;
+        el.textContent = current + 'B';
+        if (current >= target) {
+          clearInterval(timer);
+          el.style.textShadow = '0 0 10px var(--clr-primary)';
+        }
+      }, stepTime);
+    }
+    
+    function showActiveSessionBannerIfNeeded() {
+      if (localStorage.getItem('agro_logged_in') !== 'true') return;
+      const banner = document.getElementById('active-session-banner');
+      const label = document.getElementById('active-session-name');
+      const name = (localStorage.getItem('agro_user_name') || '').trim();
+      const phone = (localStorage.getItem('agro_user_phone') || '').trim();
+      label.textContent = name ? (phone ? `${name} · +91 ${phone}` : name) : (phone ? `+91 ${phone}` : 'Farmer');
+      banner.style.display = 'block';
+    }
+
+    window.onload = () => {
+      animateCounter();
+      showActiveSessionBannerIfNeeded();
+    };
+  </script>
+</body>
+</html>

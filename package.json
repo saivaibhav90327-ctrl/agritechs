@@ -1,0 +1,23 @@
+{
+  "name": "agrosphere",
+  "version": "1.0.0",
+  "description": "AgroSphere smart agriculture platform",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "nodemon server/server.js",
+    "serve": "pm2 start ecosystem.config.js",
+    "stop": "pm2 stop smart-farmer",
+    "logs": "pm2 logs smart-farmer",
+    "status": "pm2 status"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "chart.js": "^4.4.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}

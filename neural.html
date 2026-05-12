@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neural Link — AgroSphere Concept</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles/main.css" />
+  <style>
+    body { background: #020508; overflow: hidden; }
+    .neural-bg {
+      position: fixed; inset: 0; z-index: -1;
+      background: radial-gradient(circle at center, #0a1f30 0%, #020508 100%);
+    }
+    .neural-core {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      height: 100vh; position: relative;
+    }
+    .brain-wave-container {
+      width: 400px; height: 400px; position: relative;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .brain-icon { font-size: 80px; filter: drop-shadow(0 0 30px var(--clr-primary)); animation: brain-pulse 4s infinite ease-in-out; }
+    @keyframes brain-pulse { 0%, 100% { transform: scale(1); filter: brightness(1) drop-shadow(0 0 30px var(--clr-primary)); } 50% { transform: scale(1.1); filter: brightness(1.5) drop-shadow(0 0 50px var(--clr-primary)); } }
+    
+    .neural-node {
+      position: absolute; width: 12px; height: 12px;
+      background: var(--clr-primary); border-radius: 50%;
+      box-shadow: 0 0 15px var(--clr-primary);
+      animation: node-float 6s infinite ease-in-out;
+    }
+    @keyframes node-float { 0%, 100% { transform: translate(0, 0); opacity: 0.5; } 50% { transform: translate(20px, -20px); opacity: 1; } }
+
+    .sync-status {
+      margin-top: 40px; text-align: center; font-family: var(--font-heading);
+    }
+    .sync-val { font-size: 48px; font-weight: 900; color: var(--clr-primary); letter-spacing: 4px; }
+    .sync-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 2px; }
+
+    .thought-log {
+      position: absolute; right: 40px; top: 40px; bottom: 40px; width: 300px;
+      background: rgba(10, 31, 48, 0.5); backdrop-filter: blur(20px);
+      border-left: 1px solid var(--border-bright); padding: 32px;
+      display: flex; flex-direction: column; gap: 20px;
+    }
+    .thought-item {
+      font-size: 13px; color: var(--text-secondary); border-bottom: 1px solid var(--border-subtle); padding-bottom: 12px;
+      animation: slideInRight 0.5s var(--ease) both;
+    }
+    .thought-item strong { color: var(--clr-primary); display: block; margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+<div class="neural-bg"></div>
+
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand"><div class="brand-icon">🛰️</div><div><div class="brand-text">AGROSPHERE</div><div class="brand-version">BETA v9.0</div></div></div>
+    <nav class="sidebar-nav">
+      <a class="nav-item" href="dashboard.html"><span class="nav-icon">📊</span> Exit Simulation</a>
+      <div class="nav-group-label" style="margin-top:12px">Neural Links</div>
+      <a class="nav-item active" href="#"><span class="nav-icon">🧠</span> Core Sync</a>
+      <a class="nav-item" href="#"><span class="nav-icon">🌀</span> Bio-Feedback</a>
+    </nav>
+  </aside>
+
+  <div class="main-content">
+    <div class="neural-core">
+      <div class="section-badge">Neural Interface Prototype</div>
+      <div class="brain-wave-container" id="nodes-container">
+        <div class="brain-icon">🧠</div>
+      </div>
+      
+      <div class="sync-status">
+        <div class="sync-label">Neural Synchronization Level</div>
+        <div class="sync-val" id="sync-val">0.0%</div>
+      </div>
+
+      <button class="btn-primary" style="margin-top:32px;padding:16px 48px" onclick="startSync()">Initialize Neural Uplink</button>
+    </div>
+
+    <div class="thought-log" id="thought-log">
+      <div class="card-title" style="font-size:14px">💡 Thought Stream</div>
+      <!-- Thoughts will appear here -->
+    </div>
+  </div>
+</div>
+
+<script src="scripts/app.js"></script>
+<script>
+  // Generate random floating nodes
+  const container = document.getElementById('nodes-container');
+  for (let i = 0; i < 20; i++) {
+    const node = document.createElement('div');
+    node.className = 'neural-node';
+    node.style.left = Math.random() * 100 + '%';
+    node.style.top = Math.random() * 100 + '%';
+    node.style.animationDelay = Math.random() * 5 + 's';
+    container.appendChild(node);
+  }
+
+  let syncing = false;
+  function startSync() {
+    if (syncing) return;
+    syncing = true;
+    AgroApp.showToast('Establishing Secure Neural Connection...', 'info');
+    
+    let progress = 0;
+    const interval = setInterval(() => {
+      progress += Math.random() * 2;
+      document.getElementById('sync-val').textContent = Math.min(100, progress).toFixed(1) + '%';
+      
+      if (progress > 30 && progress < 35) addThought('Bio-metric identity confirmed.');
+      if (progress > 60 && progress < 65) addThought('Syncing field motor cortex...');
+      
+      if (progress >= 100) {
+        clearInterval(interval);
+        addThought('Uplink Established. You are now the Farm.');
+        AgroApp.showToast('Neural Link Active', 'success');
+      }
+    }, 100);
+  }
+
+  function addThought(text) {
+    const log = document.getElementById('thought-log');
+    const item = document.createElement('div');
+    item.className = 'thought-item';
+    item.innerHTML = `<strong>${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'})}</strong> ${text}`;
+    log.insertBefore(item, log.children[1]);
+  }
+</script>
+</body>
+</html>
